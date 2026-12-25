@@ -169,7 +169,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case projectsLoadedMsg:
 		m.loading = false
 		m.setStatus(fmt.Sprintf("%d projects", len(msg.projects)))
-		m.projects.SetProjects(msg.projects)
+		m.projects.SetProjects(msg.projects, m.cfg.Defaults.Pinned)
 		m.syncActivePane()
 		return m, m.scheduleRefresh()
 

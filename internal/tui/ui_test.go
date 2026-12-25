@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -210,6 +211,52 @@ func TestProjectsLoadedPopulatesList(t *testing.T) {
 	}
 	if s["loading"] != false {
 		t.Errorf("loading = %v, want false", s["loading"])
+	}
+}
+
+func TestProjectsLoadedPinsByTitle(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.yml")
+	if err := os.WriteFile(path, []byte("defaults:\n  pinned: [SPRINT, roadmap, Sprint]\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := config.Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	projects := []core.Project{
+		{ID: "1", Title: "Backlog"},
+		{ID: "2", Title: "Roadmap", Owner: "team"},
+		{ID: "3", Title: "Sprint archive"},
+		{ID: "4", Title: "Sprint"},
+	}
+	for _, tc := range []struct {
+		name   string
+		config *config.Config
+		want   []string
+		stars  int
+	}{
+		{"pinned", cfg, []string{"2", "4", "1", "3"}, 2},
+		{"default", testConfig(t), []string{"1", "2", "3", "4"}, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			m := newModel(tc.config)
+			m.projects.SetSize(40, 12)
+			updated, _ := m.Update(projectsLoadedMsg{projects: projects})
+			list := updated.(Model).projects
+			view := list.View()
+			if strings.Count(view, "★") != tc.stars {
+				t.Errorf("want %d stars in %q", tc.stars, view)
+			}
+			if tc.stars > 0 && !strings.Contains(view, "★ team/Roadmap") {
+				t.Errorf("missing marker before owner in %q", view)
+			}
+			for _, id := range tc.want {
+				if got := list.Selected(); got == nil || got.ID != id {
+					t.Fatalf("selected %v, want project %s", got, id)
+				}
+				list.MoveDown()
+			}
+		})
 	}
 }
 
