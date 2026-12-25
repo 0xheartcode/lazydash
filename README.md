@@ -184,6 +184,7 @@ Config is loaded from the first location found:
 defaults:
   sources: []                    # backends to enable: ["github", "local"]. empty = auto-detect both
   orgs: []                       # additional GitHub orgs to show projects from
+  pinned: []                     # show matching titles first with ★, e.g. ["Sprint", "Team Roadmap"] (case-insensitive)
   ignoreProjects: []             # projects to hide e.g. ["owner/name", "name"]
   ignoreOrgs: []                 # orgs to hide e.g. ["myorg"]
   onlyProjects: []               # if set, show only these projects

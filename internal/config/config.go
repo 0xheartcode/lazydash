@@ -15,6 +15,7 @@ type Config struct {
 type Defaults struct {
 	Orgs                   []string `yaml:"orgs"`
 	RefreshIntervalMinutes int      `yaml:"refreshIntervalMinutes"`
+	Pinned                 []string `yaml:"pinned"`
 	IgnoreProjects         []string `yaml:"ignoreProjects"`
 	IgnoreOrgs             []string `yaml:"ignoreOrgs"`
 	OnlyOrgs               []string `yaml:"onlyOrgs"`

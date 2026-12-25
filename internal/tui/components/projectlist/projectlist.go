@@ -2,6 +2,7 @@ package projectlist
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/0xheartcode/lazydash/internal/core"
@@ -11,19 +12,37 @@ import (
 )
 
 type Model struct {
-	projects []core.Project
-	cursor   int
-	width    int
-	height   int
-	active   bool
+	projects    []core.Project
+	pinnedCount int
+	cursor      int
+	width       int
+	height      int
+	active      bool
 }
 
 func New() Model {
 	return Model{}
 }
 
-func (m *Model) SetProjects(p []core.Project) {
+func (m *Model) SetProjects(p []core.Project, pinned []string) {
 	m.projects = p
+	m.pinnedCount = 0
+	if len(pinned) > 0 {
+		// Keep the source order within each group and leave the input untouched.
+		first := make([]core.Project, 0, len(p))
+		var rest []core.Project
+		for _, project := range p {
+			if slices.ContainsFunc(pinned, func(title string) bool {
+				return strings.EqualFold(title, project.Title)
+			}) {
+				first = append(first, project)
+			} else {
+				rest = append(rest, project)
+			}
+		}
+		m.pinnedCount = len(first)
+		m.projects = append(first, rest...)
+	}
 	if m.cursor >= len(p) {
 		m.cursor = 0
 	}
@@ -94,6 +113,9 @@ func (m Model) View() string {
 		label := p.Title
 		if p.Owner != "" {
 			label = p.Owner + "/" + p.Title
+		}
+		if i < m.pinnedCount {
+			label = "★ " + label
 		}
 		badge := ""
 		avail := innerW - 3
